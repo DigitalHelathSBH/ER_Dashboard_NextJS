@@ -1,0 +1,239 @@
+.page {
+  --bg: #0c1b2a;
+  --panel: #13293d;
+  --panel-head: #1b3a54;
+  --line: #2c5170;
+  --text: #edf4fa;
+  --dim: #9db4c8;
+  --red: #ff8d85;
+  --red-bg: #6a1f22;
+  --yellow: #ffd35c;
+  --green: #6fdc9a;
+  --blue: #7cc0f5;
+  min-height: 100vh;
+  padding: 0 20px 16px;
+  background: var(--bg);
+  color: var(--text);
+  color-scheme: dark;
+  font-size: 16px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.page p,
+.page ul,
+.page h2,
+.page h3 {
+  margin: 0;
+  padding: 0;
+}
+
+.page ul { list-style: none; }
+.page small { display: block; color: var(--dim); font-size: 14px; }
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 24px;
+  margin: 0 -20px;
+  padding: 12px 20px;
+  background: var(--panel-head);
+}
+
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  font-size: 28px;
+  line-height: 1.25;
+}
+
+.titleSub { color: var(--blue); }
+.updated { color: var(--dim); }
+.stale { color: var(--yellow); font-weight: 700; }
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin: 0 -20px 14px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tabs button,
+.filters button {
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.tabs button {
+  padding: 10px 18px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  font-size: 17px;
+}
+
+.tabs button[aria-selected="true"] {
+  border-bottom-color: var(--blue);
+  background: var(--panel-head);
+  font-weight: 700;
+}
+
+.tabs button:focus-visible,
+.filters button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+.error {
+  margin-bottom: 12px !important;
+  padding: 10px 14px !important;
+  border-radius: 8px;
+  background: var(--red-bg);
+}
+
+.loading { padding: 80px 0 !important; text-align: center; font-size: 20px; }
+
+/* แถบสรุป */
+.kpis {
+  display: grid;
+  grid-template-columns: 1.1fr repeat(4, 1fr);
+  margin-bottom: 14px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.level { padding: 14px 18px; }
+.levelLabel { font-size: 28px; font-weight: 700; line-height: 1.2; }
+.red .level { background: #a3262a; }
+.yellow .level { background: #ffd35c; color: #2b2100; }
+.green .level { background: #1c6a43; }
+
+.kpi { padding: 12px 18px; border-left: 1px solid var(--line); }
+.kpiLabel { color: var(--dim); }
+.kpiValue { font-size: 30px; font-weight: 700; line-height: 1.25; }
+.kpiTarget, .kpiUnit { font-size: 18px; font-weight: 400; color: var(--dim); }
+.kpiNote { color: var(--dim); font-size: 14px; }
+
+.late { color: var(--red); font-weight: 700; }
+.page .late small { color: var(--red); }
+.dim { color: var(--dim); }
+.page .ok { color: var(--green); }
+
+.lateTag {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 4px;
+  background: var(--red-bg);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+/* เนื้อหา */
+.split { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 14px; align-items: start; }
+.full { display: block; }
+
+.panel {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.page .panelTitle { font-size: 20px; line-height: 1.3; }
+.panel > .panelTitle { padding: 12px 16px; background: var(--panel-head); }
+.page .subTitle { padding: 12px 16px 4px; border-top: 1px solid var(--line); font-size: 17px; }
+
+.slaItem { padding: 10px 16px; }
+.slaItem + .slaItem { border-top: 1px solid #21415c; }
+.slaHead { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; }
+.slaTitle { font-weight: 700; }
+.slaTarget, .slaDetail { color: var(--dim); font-size: 14px; }
+.slaValue { font-size: 20px; }
+.muted .slaTitle, .muted .slaValue { color: var(--dim); font-weight: 400; }
+.muted .slaValue { font-size: 16px; }
+
+.page .wardList { padding: 0 16px 12px; }
+.ward { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; padding: 6px 0; }
+.wardName { font-weight: 700; }
+.ward > :last-child { grid-column: 1 / -1; font-size: 14px; }
+.page .empty { padding: 12px 16px; color: var(--dim); }
+
+/* ตารางผู้ป่วย */
+.trackerHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  padding: 10px 16px;
+  background: var(--panel-head);
+}
+
+.filters { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.filters button {
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+}
+
+.filters button[aria-pressed="true"] { border-color: #fff; box-shadow: inset 0 0 0 1px #fff; font-weight: 700; }
+
+.badge { display: inline-block; padding: 2px 8px; border: 1px solid; border-radius: 5px; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.page .zoneEr { border-color: #4d94c9; background: #1d4566; color: #d7ecfc; }
+.page .zoneObserve { border-color: #c9a227; background: #4a3e14; color: #ffe9a6; }
+.page .zoneBed { border-color: #d9813a; background: #55300f; color: #ffd9b8; }
+
+.tableWrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; }
+.table th { padding: 8px 10px; background: #183349; color: #cfe0ee; font-size: 15px; text-align: left; white-space: nowrap; }
+.table td { padding: 8px 10px; border-top: 1px solid var(--line); vertical-align: top; }
+.table tbody tr:hover { background: #18344c; }
+.nowrap { white-space: nowrap; }
+.dx { min-width: 130px; max-width: 220px; overflow-wrap: anywhere; }
+
+.critical { width: fit-content; margin-bottom: 2px; padding: 1px 8px; border-radius: 4px; background: #a3262a; font-weight: 700; }
+.action { display: inline-block; padding: 2px 8px; border-radius: 5px; background: #234a69; white-space: nowrap; }
+
+.triage { display: inline-block; padding: 1px 8px; border-radius: 4px; font-weight: 700; }
+.triage1 { background: #c62f33; color: #fff; }
+.triage2 { background: #f3a0bd; color: #3a0a1c; }
+.triage3 { background: #ffd35c; color: #2b2100; }
+.triage4 { background: #3fae6e; color: #04210f; }
+.triage5 { background: #f3f6f9; color: #1a2733; }
+
+.footer { display: grid; gap: 2px; margin-top: 14px; color: var(--dim); font-size: 14px; text-align: left; }
+
+@media (max-width: 1200px) {
+  .split { grid-template-columns: minmax(0, 1fr); }
+  .kpis { grid-template-columns: repeat(2, 1fr); }
+  .level { grid-column: 1 / -1; }
+  .kpi { border-top: 1px solid var(--line); }
+}
+
+@media (max-width: 600px) {
+  .page { padding: 0 12px 12px; }
+  .header, .tabs { margin-inline: -12px; padding-inline: 12px; }
+  .title { font-size: 22px; }
+  .tabs button { flex: 1; padding: 10px 6px; font-size: 15px; }
+  .kpi { padding: 10px 12px; }
+  .kpiValue { font-size: 20px; }
+}
+
+/* ทีวี 1920x1080 ขึ้นไป */
+@media (min-width: 1800px) {
+  .page { font-size: 18px; }
+  .page small, .slaTarget, .slaDetail, .kpiNote, .footer, .badge { font-size: 16px; }
+  .split { grid-template-columns: 440px minmax(0, 1fr); }
+  .kpiValue { font-size: 38px; }
+  .levelLabel { font-size: 36px; }
+  .dx { max-width: 300px; }
+}

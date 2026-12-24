@@ -46,3 +46,17 @@ npm start
 - หน้ากรอกรายวัน: `/doctor-schedule/edit` (ค้นชื่อแพทย์จาก `HNDOCTOR` ของ HIS)
 - เก็บข้อมูลที่ตาราง `Saraburi.dbo.ER_DoctorSchedule` สร้างครั้งแรกด้วย `sql/er_doctor_schedule.sql`
 - เพิ่ม/ลด/เปลี่ยนชื่อแถวหรือสีแถบ แก้ที่ `src/lib/doctorSchedule.js`
+
+## ER Command Center (`/command-center`)
+
+อ่านข้อมูลอย่างเดียว เกณฑ์ทุกตัวอยู่ที่ `src/lib/commandCenter/config.js`
+
+- ผู้ป่วยที่อยู่ ER: visit คลินิก 04xx/19xx ที่มาถึงไม่เกิน 24 ชม. และยังไม่มีเวลาออก เวลาออก = เหตุการณ์แรกสุดของ
+  WATCHDOG checkout, ปิด visit (ยกเว้น 143/148/33/Consult), หอรับผู้ป่วย (`ADMBED.ACKDATETIME`), `VISITOUTDATETIME`
+- รอเตียง: มี admission, รายการใน `ERBedblockMain` ที่ยังเปิด หรือปิด visit แบบ Admit และหอยังไม่รับ
+- Lab: LIS Kortex (`EDMPF.EDMST = 3` คืออนุมัติผลแล้ว) ใบที่ไม่มีผลเกิน 4 ชม. แสดงแยก ไม่นับว่ากำลังรอ
+- ภาพถ่าย: `JF.dbo.HIS_ORDER` / `RIS_BIDIRECTIONAL` / `RIS_RESULT` ฟิล์มธรรมดาไม่มีรายงานผล ถือว่าเสร็จเมื่อถ่ายแล้ว
+- Triage มาจาก WATCHDOG ซึ่งลงหลังผู้ป่วยออกเป็นส่วนใหญ่ จึงมักขึ้น "ยังไม่ลง"
+- ไม่มีใน HIS: เลขเตียง ER, อาการสำคัญ, เวลาขอเปล
+- เกณฑ์ผลวิกฤตเป็นค่าทั่วไป รอแพทย์ ER / ห้อง Lab ยืนยัน
+- HN แสดง 4 ตัวท้าย ตั้ง `ER_COMMAND_CENTER_FULL_HN=1` ถ้าต้องการเต็ม รหัสโรคที่บอกสถานะ HIV ไม่ถูกส่งไปหน้าจอ

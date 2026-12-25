@@ -1,4 +1,4 @@
-import { MAX_TEXT, SHIFTS, SHIFT_COLUMNS, SIDE_BOXES, visibleSpecialties } from "@/lib/doctorSchedule";
+import { MAX_TEXT, SHIFTS, SHIFT_COLUMNS, SIDE_BOXES, groupRows, visibleSpecialties } from "@/lib/doctorSchedule";
 import DoctorInput from "./edit/DoctorInput";
 import styles from "./ScheduleBoard.module.css";
 
@@ -22,6 +22,16 @@ export default function ScheduleBoard({ schedule, onChange, disabled = false }) 
       />
     ) : value ? <span className={styles.value}>{value}</span>
       : <span className={styles.empty}>-</span>;
+  }
+
+  function sideRow(box, row) {
+    const label = [box.title, row.group, row.label].filter(Boolean).join(" ");
+    return (
+      <div className={`${styles.row} ${row.label ? "" : styles.rowNoLabel}`} key={row.key}>
+        {row.label && <div className={styles.colorLabel}>{row.label}</div>}
+        <div className={styles.nameCell}>{field(["side", box.key, row.key], label, box.people)}</div>
+      </div>
+    );
   }
 
   return (
@@ -58,7 +68,7 @@ export default function ScheduleBoard({ schedule, onChange, disabled = false }) 
         <section aria-label="แพทย์เฉพาะทาง" className={`${styles.card} ${styles.specialties}`}>
           {visibleSpecialties(schedule).map((row) => (
             <div className={styles.row} key={row.key} style={{ "--c": row.color }}>
-              <label className={`${styles.colorLabel} ${row.label.length > 7 ? styles.longLabel : ""}`} htmlFor={editable ? `specialty-${row.key}` : undefined}>
+              <label className={`${styles.colorLabel} ${row.label.length > 8 ? styles.longLabel : ""}`} htmlFor={editable ? `specialty-${row.key}` : undefined}>
                 {row.label}
               </label>
               <div className={styles.nameCell}>
@@ -76,12 +86,12 @@ export default function ScheduleBoard({ schedule, onChange, disabled = false }) 
             <section key={box.key} className={`${styles.card} ${styles.sideBox}`} aria-labelledby={`side-${box.key}`}
               style={{ "--c": box.color }}>
               <h2 id={`side-${box.key}`} className={styles.sectionTitle}>{box.title}</h2>
-              {box.rows.map((row) => (
-                <div className={`${styles.row} ${row.label ? "" : styles.rowNoLabel}`} key={row.key}>
-                  {row.label && <div className={styles.colorLabel}>{row.label}</div>}
-                  <div className={styles.nameCell}>{field(["side", box.key, row.key], `${box.title} ${row.label}`.trim(), box.people)}</div>
+              {groupRows(box.rows).map((group) => (group.label ? (
+                <div className={styles.group} key={group.rows[0].key}>
+                  <div className={`${styles.colorLabel} ${styles.groupLabel}`}>{group.label}</div>
+                  <div className={styles.groupRows}>{group.rows.map((row) => sideRow(box, row))}</div>
                 </div>
-              ))}
+              ) : group.rows.map((row) => sideRow(box, row))))}
             </section>
           ))}
           {(editable || schedule.note) && (

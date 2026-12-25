@@ -1,6 +1,6 @@
 // สร้าง HTML ตารางแพทย์เวรสำหรับเบราว์เซอร์ทีวีรุ่นเก่า (หน้า /tv)
 // ห้ามใช้ flex, grid, ตัวแปร CSS, color-mix หรือ JavaScript ที่ใหม่กว่า ES5 ในส่วนที่ส่งไปทีวี
-import { SHIFTS, SHIFT_COLUMNS, SIDE_BOXES, thaiDateParts, visibleSpecialties } from "./doctorSchedule.js";
+import { SHIFTS, SHIFT_COLUMNS, SIDE_BOXES, groupRows, thaiDateParts, visibleSpecialties } from "./doctorSchedule.js";
 
 const REFRESH_SEC = 60;
 const ROTATIONS = [0, 90, 270];
@@ -27,6 +27,15 @@ function row(label, value, color, labelWidth) {
   return `<tr>${head}<td style="background:${tint(color)}">${names(value)}</td></tr>`;
 }
 
+// ป้ายเวรใหญ่ด้านซ้าย คลุมแถวสาย 1/สาย 2 ด้านขวา
+function groupedRows(group, values, color) {
+  return group.rows.map((r, i) => {
+    const head = i === 0
+      ? `<th rowspan="${group.rows.length}" style="width:16%;background:${color}">${escapeHtml(group.label)}</th>` : "";
+    return `<tr>${head}<th class="l" style="width:18%;background:${color}">${escapeHtml(r.label)}</th><td style="background:${tint(color)}">${names(values[r.key])}</td></tr>`;
+  }).join("");
+}
+
 function board(schedule) {
   const shifts = `<table class="card shifts"><tr><th class="h" style="width:12%">แพทย์</th>${
     SHIFT_COLUMNS.map((c) => `<th class="h">${escapeHtml(c.label)}</th>`).join("")}</tr>${
@@ -35,7 +44,8 @@ function board(schedule) {
   const specialties = `<table class="card">${
     visibleSpecialties(schedule).map((s) => row(s.label, schedule.specialties[s.key], s.color, "34%")).join("")}</table>`;
   const side = SIDE_BOXES.map((box) => `<div class="card"><h2>${escapeHtml(box.title)}</h2><table>${
-    box.rows.map((r) => row(r.label, schedule.side[box.key][r.key], box.color, "34%")).join("")}</table></div>`).join("");
+    groupRows(box.rows).map((g) => (g.label ? groupedRows(g, schedule.side[box.key], box.color)
+      : g.rows.map((r) => row(r.label, schedule.side[box.key][r.key], box.color, "34%")).join(""))).join("")}</table></div>`).join("");
   const note = schedule.note
     ? `<div class="card"><h2>หมายเหตุ</h2><p class="note">${escapeHtml(schedule.note)}</p></div>` : "";
   return `${shifts}<div class="left">${specialties}</div><div class="right">${side}${note}</div><div class="clear"></div>`;
@@ -103,6 +113,7 @@ table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0 .1
 th,td{padding:.2em .4em;vertical-align:middle;word-wrap:break-word}
 th{text-align:center;font-weight:bold}
 td{text-align:left}
+.l{border-left:.18em solid #fff;padding-left:0;padding-right:0;white-space:nowrap}
 .h{background:#e0e7ff;color:#312e81;font-size:.8em}
 .n{display:inline-block;white-space:nowrap}
 .left,.right{float:left;width:49.4%}

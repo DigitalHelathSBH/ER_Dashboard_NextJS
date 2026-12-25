@@ -27,6 +27,7 @@ export const SPECIALTIES = [
   { key: "EYE", label: "EYE", color: "#99F6E4" },
   { key: "ENT", label: "ENT", color: "#FDE68A" },
   { key: "CVT", label: "CVT", color: "#C7D2FE" },
+  { key: "VASCULAR", label: "Vascular", color: "#FBCFE8" },
   { key: "NEURO", label: "NEURO", color: "#D9F99D" },
   { key: "ORTHO", label: "ORTHO", color: "#F5D0FE" },
   { key: "PLASTIC", label: "PLASTIC", color: "#A5F3FC" },
@@ -45,6 +46,7 @@ export function visibleSpecialties(schedule) {
 }
 
 // กล่องด้านขวาของกระดาน แต่ละกล่องมีหัวข้อและแถวชื่อ (row.label ว่าง = ไม่มีป้าย) (ข้อมูลเก็บที่ schedule.side[box.key][row.key])
+// row.group = ป้ายใหญ่ด้านซ้ายที่คลุมหลายแถวติดกัน (เช่น เช้า คลุม สาย 1 กับ สาย 2)
 // people: "nurses" = ช่องกรอกค้นชื่อพยาบาลแทนชื่อแพทย์
 export const SIDE_BOXES = [
   { key: "consultGenSx", title: "Consult GEN Sx", color: "#FED7AA", rows: [
@@ -60,14 +62,26 @@ export const SIDE_BOXES = [
     { key: "name", label: "" },
   ] },
   { key: "nurseInspection", title: "เวรตรวจการพยาบาล", color: "#FBCFE8", people: "nurses", rows: [
-    { key: "morning1", label: "เช้า สาย 1" },
-    { key: "morning2", label: "เช้า สาย 2" },
-    { key: "afternoon1", label: "บ่าย สาย 1" },
-    { key: "afternoon2", label: "บ่าย สาย 2" },
-    { key: "night1", label: "ดึก สาย 1" },
-    { key: "night2", label: "ดึก สาย 2" },
+    { key: "morning1", group: "เช้า", label: "สาย 1" },
+    { key: "morning2", group: "เช้า", label: "สาย 2" },
+    { key: "afternoon1", group: "บ่าย", label: "สาย 1" },
+    { key: "afternoon2", group: "บ่าย", label: "สาย 2" },
+    { key: "night1", group: "ดึก", label: "สาย 1" },
+    { key: "night2", group: "ดึก", label: "สาย 2" },
   ] },
 ];
+
+// รวมแถวติดกันที่ group เดียวกัน: [{ label, rows }] (label ว่าง = แถวไม่มีกลุ่ม)
+export function groupRows(rows) {
+  const groups = [];
+  for (const row of rows) {
+    const label = row.group || "";
+    const last = groups[groups.length - 1];
+    if (label && last?.label === label) last.rows.push(row);
+    else groups.push({ label, rows: [row] });
+  }
+  return groups;
+}
 
 // ข้อมูลที่บันทึกก่อนเปลี่ยนผัง (2026-11-25): ย้ายค่าเดิมมาไว้ที่ key ใหม่ตอนอ่าน
 const LEGACY_SPECIALTIES = { INT_PLASTIC: ["inspection", "PLASTIC"], INT_NEURO: ["inspection", "NEURO"], INT_URO: ["inspection", "URO"] };

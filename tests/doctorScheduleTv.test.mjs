@@ -50,6 +50,15 @@ test("SUR แยกสาย A/B และ SUR เดิมแสดงเฉพ
 });
 
 test("เวรตรวจการพยาบาลมี เช้า บ่าย ดึก อย่างละ 2 สาย", () => {
-  const html = page();
-  for (const shift of ["เช้า", "บ่าย", "ดึก"]) for (const line of [1, 2]) assert.ok(html.includes(`${shift} สาย ${line}`));
+  const html = page((s) => { Object.assign(s.side.nurseInspection, { morning1: "หนึ่ง", morning2: "สอง", night2: "หก" }); });
+  const box = html.slice(html.indexOf("เวรตรวจการพยาบาล"));
+  assert.deepEqual([...box.matchAll(/rowspan="2"[^>]*>([^<]+)</g)].map((m) => m[1]), ["เช้า", "บ่าย", "ดึก"]);
+  assert.equal(box.match(/>สาย 1</g).length, 3);
+  assert.equal(box.match(/>สาย 2</g).length, 3);
+  assert.match(box, /เช้า<[\s\S]*สาย 1<[\s\S]*หนึ่ง[\s\S]*สาย 2<[\s\S]*สอง[\s\S]*บ่าย<[\s\S]*ดึก<[\s\S]*สาย 2<[\s\S]*หก/);
+});
+
+test("Vascular อยู่ถัดจาก CVT", () => {
+  const html = page((s) => { s.specialties.VASCULAR = "พ.หลอดเลือด"; });
+  assert.match(html, />CVT<\/th><td[^>]*>-<\/td><\/tr><tr><th[^>]*>Vascular<\/th><td[^>]*><span class="n">พ\.หลอดเลือด/);
 });

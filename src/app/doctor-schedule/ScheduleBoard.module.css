@@ -100,6 +100,16 @@
 /* ---------- กล่องด้านขวา (Consult / เวรตรวจการพยาบาล / หมายเหตุ) ---------- */
 .side { display: grid; gap: 14px; min-width: 0; align-content: start; }
 .sideBox, .note { display: grid; gap: var(--gap); }
+/* ป้ายเวรใหญ่ด้านซ้าย คลุมแถวย่อยด้านขวา ความกว้างรวมของสองป้ายเท่ากับ --label-w ชื่อจึงตรงแนวกับกล่องอื่น */
+.group {
+  display: grid;
+  grid-template-columns: calc(var(--label-w) / 2 - var(--gap)) minmax(0, 1fr);
+  gap: var(--gap);
+}
+.groupRows { display: grid; gap: var(--gap); min-width: 0; }
+.group .row { grid-template-columns: calc(var(--label-w) / 2) minmax(0, 1fr); }
+.group .colorLabel { padding-left: 4px; padding-right: 4px; letter-spacing: 0; }
+.group .groupLabel { border-radius: 10px; }
 .sectionTitle {
   margin: 2px 4px 6px;
   color: #0f172a;
@@ -162,7 +172,7 @@
     font-size: clamp(20px, min(1.45vw, 2.3vh), 40px);
   }
   .board:not(.editable) .shifts tbody td { height: 4vh; }
-  .board:not(.editable) .row { min-height: 2.9vh; }
+  .board:not(.editable) .row { min-height: 2.7vh; }
   .board:not(.editable) .nameCell,
   .board:not(.editable) .row .colorLabel { padding-top: 0; padding-bottom: 0; }
 }

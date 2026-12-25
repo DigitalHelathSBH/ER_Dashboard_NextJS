@@ -1,4 +1,4 @@
-import { MAX_TEXT, SHIFTS, SHIFT_COLUMNS, SIDE_BOXES, SPECIALTIES } from "@/lib/doctorSchedule";
+import { MAX_TEXT, SHIFTS, SHIFT_COLUMNS, SIDE_BOXES, visibleSpecialties } from "@/lib/doctorSchedule";
 import DoctorInput from "./edit/DoctorInput";
 import styles from "./ScheduleBoard.module.css";
 
@@ -8,12 +8,13 @@ const otherColumns = SHIFT_COLUMNS.filter((column) => !column.key.startsWith("st
 export default function ScheduleBoard({ schedule, onChange, disabled = false }) {
   const editable = Boolean(onChange);
 
-  function field(path, label) {
+  function field(path, label, people) {
     const value = path.reduce((item, key) => item[key], schedule);
     return editable ? (
       <DoctorInput
         className={styles.input}
         aria-label={label}
+        people={people}
         value={value}
         maxLength={MAX_TEXT}
         disabled={disabled}
@@ -55,7 +56,7 @@ export default function ScheduleBoard({ schedule, onChange, disabled = false }) 
 
       <div className={styles.lowerBoard}>
         <section aria-label="แพทย์เฉพาะทาง" className={`${styles.card} ${styles.specialties}`}>
-          {SPECIALTIES.map((row) => (
+          {visibleSpecialties(schedule).map((row) => (
             <div className={styles.row} key={row.key} style={{ "--c": row.color }}>
               <label className={`${styles.colorLabel} ${row.label.length > 7 ? styles.longLabel : ""}`} htmlFor={editable ? `specialty-${row.key}` : undefined}>
                 {row.label}
@@ -78,7 +79,7 @@ export default function ScheduleBoard({ schedule, onChange, disabled = false }) 
               {box.rows.map((row) => (
                 <div className={`${styles.row} ${row.label ? "" : styles.rowNoLabel}`} key={row.key}>
                   {row.label && <div className={styles.colorLabel}>{row.label}</div>}
-                  <div className={styles.nameCell}>{field(["side", box.key, row.key], `${box.title} ${row.label}`.trim())}</div>
+                  <div className={styles.nameCell}>{field(["side", box.key, row.key], `${box.title} ${row.label}`.trim(), box.people)}</div>
                 </div>
               ))}
             </section>

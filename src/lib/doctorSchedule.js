@@ -17,7 +17,10 @@ export const SHIFTS = [
 
 // แถวแพทย์เฉพาะทาง (ช่องข้อความเดียวต่อแถว)
 export const SPECIALTIES = [
-  { key: "SUR", label: "SUR", color: "#FECACA" },
+  { key: "SUR_A", label: "SUR สาย A", color: "#FECACA" },
+  { key: "SUR_B", label: "SUR สาย B", color: "#FECACA" },
+  // ก่อน 2026-12-25 SUR เป็นช่องเดียวไม่แยกสาย แสดงเฉพาะวันที่ยังมีข้อมูลเดิมค้างอยู่
+  { key: "SUR", label: "SUR (เดิม)", color: "#FECACA", legacy: true },
   { key: "MED", label: "MED", color: "#BBF7D0" },
   { key: "PED", label: "PED", color: "#BAE6FD" },
   { key: "OBS", label: "OBS", color: "#FBCFE8" },
@@ -36,23 +39,33 @@ export const SPECIALTIES = [
   { key: "INT_URO", label: "Int. URO", color: "#BFDBFE" },
 ];
 
+// แถวที่ต้องแสดงของวันนั้น (ซ่อนแถว legacy ที่ว่าง)
+export function visibleSpecialties(schedule) {
+  return SPECIALTIES.filter((row) => !row.legacy || schedule.specialties[row.key]);
+}
+
 // กล่องด้านขวาของกระดาน แต่ละกล่องมีหัวข้อและแถวชื่อ (row.label ว่าง = ไม่มีป้าย) (ข้อมูลเก็บที่ schedule.side[box.key][row.key])
+// people: "nurses" = ช่องกรอกค้นชื่อพยาบาลแทนชื่อแพทย์
 export const SIDE_BOXES = [
   { key: "consultGenSx", title: "Consult GEN Sx", color: "#FED7AA", rows: [
     { key: "lineA", label: "สาย A" },
     { key: "lineB", label: "สาย B" },
   ] },
-  { key: "consultStemi", title: "Consult STEMI", color: "#FECACA", rows: [
-    { key: "inHours", label: "ในเวลา" },
-    { key: "afterHours", label: "นอกเวลา" },
+  { key: "consultStemi", title: "Consult Cardio", color: "#FECACA", rows: [
+    { key: "inHours", label: "STEMI" },
+    { key: "afterHours", label: "อื่นๆ" },
   ] },
   // label ว่าง = ช่องชื่อเต็มความกว้าง ไม่มีป้าย
   { key: "consultSft", title: "Consult SFT", color: "#C7D2FE", rows: [
     { key: "name", label: "" },
   ] },
-  { key: "nurseInspection", title: "เวรตรวจการพยาบาล", color: "#FBCFE8", rows: [
-    { key: "line1", label: "สาย 1" },
-    { key: "line2", label: "สาย 2" },
+  { key: "nurseInspection", title: "เวรตรวจการพยาบาล", color: "#FBCFE8", people: "nurses", rows: [
+    { key: "morning1", label: "เช้า สาย 1" },
+    { key: "morning2", label: "เช้า สาย 2" },
+    { key: "afternoon1", label: "บ่าย สาย 1" },
+    { key: "afternoon2", label: "บ่าย สาย 2" },
+    { key: "night1", label: "ดึก สาย 1" },
+    { key: "night2", label: "ดึก สาย 2" },
   ] },
 ];
 

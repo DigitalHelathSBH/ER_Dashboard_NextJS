@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { emptySchedule } from "../src/lib/doctorSchedule.js";
+import { emptySchedule, normalizeSchedule } from "../src/lib/doctorSchedule.js";
 import { renderTvPage } from "../src/lib/doctorScheduleTv.js";
 
 const now = new Date("2026-12-25T03:05:00Z");
@@ -37,4 +37,19 @@ test("สคริปต์ที่ส่งไปทีวีเป็น ES5 
   assert.doesNotMatch(script, /=>|`|\b(let|const|fetch|Promise|class)\b|\?\./);
   assert.doesNotMatch(html, /flex|grid|var\(--|color-mix|clamp\(/);
   new Function(script);
+});
+
+test("SUR แยกสาย A/B และ SUR เดิมแสดงเฉพาะวันที่มีข้อมูลค้าง", () => {
+  const html = page((s) => { s.specialties.SUR_A = "พ.เอ"; s.specialties.SUR_B = "พ.บี"; });
+  assert.match(html, /SUR สาย A[\s\S]*พ\.เอ[\s\S]*SUR สาย B[\s\S]*พ\.บี/);
+  assert.ok(!html.includes("SUR (เดิม)"));
+  const old = normalizeSchedule({ specialties: { SUR: "พ.เก่า" }, side: { consultStemi: { inHours: "พ.หนึ่ง", afterHours: "พ.สอง" } } });
+  const oldHtml = renderTvPage({ date: "2026-12-24", schedule: old }, { now });
+  assert.match(oldHtml, /SUR \(เดิม\)[\s\S]*พ\.เก่า/);
+  assert.match(oldHtml, /Consult Cardio[\s\S]*STEMI[\s\S]*พ\.หนึ่ง[\s\S]*อื่นๆ[\s\S]*พ\.สอง/);
+});
+
+test("เวรตรวจการพยาบาลมี เช้า บ่าย ดึก อย่างละ 2 สาย", () => {
+  const html = page();
+  for (const shift of ["เช้า", "บ่าย", "ดึก"]) for (const line of [1, 2]) assert.ok(html.includes(`${shift} สาย ${line}`));
 });

@@ -1,6 +1,6 @@
 // สร้าง HTML ตารางแพทย์เวรสำหรับเบราว์เซอร์ทีวีรุ่นเก่า (หน้า /tv)
 // ห้ามใช้ flex, grid, ตัวแปร CSS, color-mix หรือ JavaScript ที่ใหม่กว่า ES5 ในส่วนที่ส่งไปทีวี
-import { SHIFTS, SHIFT_COLUMNS, SIDE_BOXES, SPECIALTIES, thaiDateParts } from "./doctorSchedule.js";
+import { SHIFTS, SHIFT_COLUMNS, SIDE_BOXES, thaiDateParts, visibleSpecialties } from "./doctorSchedule.js";
 
 const REFRESH_SEC = 60;
 const ROTATIONS = [0, 90, 270];
@@ -18,7 +18,7 @@ function names(value) {
   if (!value) return "-";
   return value.split(/,\s*/).map((name, i, all) => {
     const text = escapeHtml(name) + (i < all.length - 1 ? "," : "");
-    return name.length <= 24 ? `<span class="n">${text}</span>` : text;
+    return name.length <= 16 ? `<span class="n">${text}</span>` : text;
   }).join(" ");
 }
 
@@ -33,9 +33,9 @@ function board(schedule) {
     SHIFTS.map((s) => `<tr><th style="background:${s.color}">${escapeHtml(s.label)}</th>${
       SHIFT_COLUMNS.map((c) => `<td style="background:${tint(s.color)}">${names(schedule.shifts[s.key][c.key])}</td>`).join("")}</tr>`).join("")}</table>`;
   const specialties = `<table class="card">${
-    SPECIALTIES.map((s) => row(s.label, schedule.specialties[s.key], s.color, "34%")).join("")}</table>`;
+    visibleSpecialties(schedule).map((s) => row(s.label, schedule.specialties[s.key], s.color, "34%")).join("")}</table>`;
   const side = SIDE_BOXES.map((box) => `<div class="card"><h2>${escapeHtml(box.title)}</h2><table>${
-    box.rows.map((r) => row(r.label, schedule.side[box.key][r.key], box.color, "30%")).join("")}</table></div>`).join("");
+    box.rows.map((r) => row(r.label, schedule.side[box.key][r.key], box.color, "34%")).join("")}</table></div>`).join("");
   const note = schedule.note
     ? `<div class="card"><h2>หมายเหตุ</h2><p class="note">${escapeHtml(schedule.note)}</p></div>` : "";
   return `${shifts}<div class="left">${specialties}</div><div class="right">${side}${note}</div><div class="clear"></div>`;

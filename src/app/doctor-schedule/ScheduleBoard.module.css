@@ -159,10 +159,10 @@
   .board:not(.editable) {
     --label-w: 220px;
     --gap: 4px;
-    font-size: clamp(20px, min(1.45vw, 2.5vh), 40px);
+    font-size: clamp(20px, min(1.45vw, 2.3vh), 40px);
   }
   .board:not(.editable) .shifts tbody td { height: 4vh; }
-  .board:not(.editable) .row { min-height: 3.2vh; }
+  .board:not(.editable) .row { min-height: 2.9vh; }
   .board:not(.editable) .nameCell,
   .board:not(.editable) .row .colorLabel { padding-top: 0; padding-bottom: 0; }
 }

@@ -4,8 +4,12 @@ import { useEffect, useId, useRef, useState } from "react";
 import styles from "./DoctorInput.module.css";
 import { BASE_PATH } from "../scheduleClient";
 
-// ช่องกรอกชื่อแพทย์ที่ค้นจาก HIS ได้ ช่องเดียวใส่ได้หลายชื่อ คั่นด้วย , หรือ /
-// ค้นจากคำหลังตัวคั่นตัวสุดท้าย เลือกแล้วแทนคำนั้นด้วย "พ.ชื่อ"
+// ช่องกรอกชื่อแพทย์หรือพยาบาล (people) ที่ค้นจาก HIS ได้ ช่องเดียวใส่ได้หลายชื่อ คั่นด้วย , หรือ /
+// ค้นจากคำหลังตัวคั่นตัวสุดท้าย เลือกแล้วแทนคำนั้นด้วย "พ.ชื่อ" (แพทย์) หรือ "ชื่อ นามสกุล" (พยาบาล)
+const PEOPLE = {
+  doctors: { text: (person) => `พ.${person.firstName}`, detail: (person) => person.code },
+  nurses: { text: (person) => person.fullName, detail: (person) => person.section },
+};
 const SEPARATOR = /[,/]/;
 
 function lastToken(value) {
@@ -19,7 +23,7 @@ function replaceLastToken(value, replacement) {
   return `${head}${replacement}, `;
 }
 
-export default function DoctorInput({ value, onChange, className, ...inputProps }) {
+export default function DoctorInput({ value, onChange, className, people = "doctors", ...inputProps }) {
   const [results, setResults] = useState([]);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -39,15 +43,15 @@ export default function DoctorInput({ value, onChange, className, ...inputProps 
     const timer = window.setTimeout(async () => {
       setStatus("กำลังค้นหา...");
       try {
-        const response = await fetch(`${BASE_PATH}/api/doctors?q=${encodeURIComponent(term)}`, {
+        const response = await fetch(`${BASE_PATH}/api/${people}?q=${encodeURIComponent(term)}`, {
           cache: "no-store",
           signal: controller.signal,
         });
         if (!response.ok) throw new Error();
         const data = await response.json();
-        setResults(data.doctors || []);
+        setResults(data[people] || []);
         setActive(0);
-        setStatus(data.doctors?.length ? "" : "ไม่พบชื่อใน HIS (พิมพ์เองได้)");
+        setStatus(data[people]?.length ? "" : "ไม่พบชื่อใน HIS (พิมพ์เองได้)");
       } catch {
         if (!controller.signal.aborted) {
           setResults([]);
@@ -59,7 +63,7 @@ export default function DoctorInput({ value, onChange, className, ...inputProps 
       controller.abort();
       window.clearTimeout(timer);
     };
-  }, [query]);
+  }, [query, people]);
 
   function handleChange(event) {
     onChange(event.target.value);
@@ -67,8 +71,8 @@ export default function DoctorInput({ value, onChange, className, ...inputProps 
     setOpen(true);
   }
 
-  function choose(doctor) {
-    onChange(replaceLastToken(value, `พ.${doctor.firstName}`));
+  function choose(person) {
+    onChange(replaceLastToken(value, PEOPLE[people].text(person)));
     setQuery("");
     setResults([]);
     setOpen(false);
@@ -113,20 +117,20 @@ export default function DoctorInput({ value, onChange, className, ...inputProps 
       />
       {showList && (
         <ul className={styles.list} id={listId} role="listbox">
-          {results.map((doctor, index) => (
+          {results.map((person, index) => (
             <li
-              key={doctor.code || `${doctor.fullName}-${index}`}
+              key={person.code || `${person.fullName}-${index}`}
               role="option"
               aria-selected={index === active}
               className={index === active ? styles.active : undefined}
               onMouseDown={(event) => {
                 event.preventDefault();
-                choose(doctor);
+                choose(person);
               }}
               onMouseEnter={() => setActive(index)}
             >
-              <span className={styles.name}>{doctor.prefix} {doctor.fullName}</span>
-              <span className={styles.code}>{doctor.code}</span>
+              <span className={styles.name}>{person.prefix} {person.fullName}</span>
+              <span className={styles.code}>{PEOPLE[people].detail(person)}</span>
             </li>
           ))}
           {results.length === 0 && status && <li className={styles.status}>{status}</li>}

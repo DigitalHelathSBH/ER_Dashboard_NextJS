@@ -1,12 +1,10 @@
 import { NextResponse } from "next/server";
 import { getPool } from "@/lib/db";
 import { isValidDate, normalizeSchedule, todayBangkok } from "@/lib/doctorSchedule";
+import { SCHEDULE_TABLE, readSchedule } from "@/lib/doctorScheduleStore";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-// ตารางอยู่ในฐานข้อมูล Saraburi (แยกจาก SSBDatabase ที่ DB_NAME ชี้อยู่)
-const SCHEDULE_TABLE = "Saraburi.dbo.ER_DoctorSchedule";
 
 const noStore = { "Cache-Control": "no-store, max-age=0" };
 
@@ -21,30 +19,7 @@ export async function GET(request) {
   if (!isValidDate(date)) return badRequest("รูปแบบวันที่ไม่ถูกต้อง");
 
   try {
-    const pool = await getPool();
-    const result = await pool
-      .request()
-      .input("date", date)
-      .query(`
-        SELECT ScheduleData, UpdatedAt
-        FROM ${SCHEDULE_TABLE}
-        WHERE ScheduleDate = CONVERT(date, @date, 23);
-      `);
-
-    const row = result.recordset[0];
-    let schedule = null;
-    if (row) {
-      try {
-        schedule = normalizeSchedule(JSON.parse(row.ScheduleData));
-      } catch {
-        schedule = normalizeSchedule(null);
-      }
-    }
-
-    return NextResponse.json(
-      { date, schedule, updatedAt: row ? row.UpdatedAt.toISOString() : null },
-      { headers: noStore }
-    );
+    return NextResponse.json(await readSchedule(date), { headers: noStore });
   } catch (error) {
     console.error("Doctor schedule read error:", error);
     return NextResponse.json(

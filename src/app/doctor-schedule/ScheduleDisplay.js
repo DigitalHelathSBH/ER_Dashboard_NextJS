@@ -15,6 +15,7 @@ export default function ScheduleDisplay() {
   const requestRef = useRef(null);
 
   useEffect(() => {
+    window.__erScheduleReady = true; // บอกสคริปต์ใน page.js ว่าเบราว์เซอร์นี้รันหน้านี้ได้
     const format = new Intl.DateTimeFormat("th-TH", { timeZone: "Asia/Bangkok", hour: "2-digit", minute: "2-digit", hour12: false });
     const tick = () => setClock(format.format(new Date()));
     tick();
@@ -86,6 +87,7 @@ export default function ScheduleDisplay() {
           </div> : <div className={styles.message}>ยังไม่มีข้อมูลที่แสดงได้</div>}
       <footer className={styles.footer}>
         <span>บันทึกล่าสุด: {formatThaiTime(data?.updatedAt)} (เวลาไทย)</span>
+        <a href={`${BASE_PATH}/tv`}>จอทีวีแนวตั้ง</a>
         <a href={`${BASE_PATH}/doctor-schedule/edit`}>แก้ไข</a>
       </footer>
     </main>

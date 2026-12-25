@@ -18,6 +18,7 @@
 | `/doctor-schedule/edit` | หน้ากรอกตารางแพทย์เวรรายวัน คัดลอกวันก่อน บันทึก และเตือนข้อมูลยังไม่บันทึก | `src/app/doctor-schedule/edit/page.js`, `ScheduleEditor.js`, `edit.module.css` |
 | `/api/doctor-schedule` | GET `?date=YYYY-MM-DD` / PUT `{date, schedule}` ตาราง `Saraburi.dbo.ER_DoctorSchedule` (คนละฐานกับ DB_NAME) | `src/app/api/doctor-schedule/route.js` |
 | `/api/doctors` | GET `?q=` ค้นชื่อแพทย์ (TOP 20, OFFDOCTOR=0) จาก `HNDOCTOR` ของ HIS อ่านอย่างเดียว | `src/app/api/doctors/route.js` |
+| `/tv` | ตารางแพทย์เวรวันนี้สำหรับทีวีแนวตั้ง/เบราว์เซอร์เก่า server สร้าง HTML ให้ (หมุน 90 องศา, `?rotate=0` หรือ `270`) ส่วนที่ส่งไปทีวีห้ามใช้ JS ใหม่กว่า ES5, flex, grid | `src/app/tv/route.js`, `src/lib/doctorScheduleTv.js` |
 | `/command-center` | ER Command Center: ภาพรวม/คอขวด และตารางผู้ป่วยที่อยู่ ER อัปเดตทุก 60 วินาที | `src/app/command-center/page.js`, `CommandCenter.js`, `PatientTracker.js`, `format.js`, `command.module.css` |
 | `/api/command-center` | GET ข้อมูลของหน้าด้านบน อ่านอย่างเดียว cache 45 วินาที | `src/app/api/command-center/route.js` |
 
@@ -27,6 +28,7 @@
 - `src/lib/doctorSchedule.js`: รายการแถว/คอลัมน์ `SHIFTS SHIFT_COLUMNS SPECIALTIES SIDE_BOXES` (กล่องขวา: Consult GEN Sx, Consult STEMI, เวรตรวจการพยาบาล), `emptySchedule()`, `normalizeSchedule()`,
   `todayBangkok()`, `isValidDate()`, `thaiDateParts(date)` (วัน/เดือนไทย/ปี พ.ศ.), `addDays(date, n)`, `MAX_TEXT`
 - `src/app/doctor-schedule/edit/DoctorInput.js`: ช่องกรอกชื่อแพทย์พร้อมรายการค้นหาจาก `/api/doctors` (ใส่หลายชื่อคั่น , หรือ /)
+- `src/lib/doctorScheduleStore.js`: `readSchedule(date)` อ่านตารางเวรจากฐาน (server เท่านั้น) ใช้ร่วมกันระหว่าง API และ `/tv`
 - `src/lib/commandCenter/`: `config.js` เกณฑ์และรหัสทั้งหมด, `facts.js` คิวรี (HIS, Kortex, JF, Saraburi), `model.js` กติกาตีความ ไม่ต่อฐาน
   แก้กติกาแล้วรัน `node --test tests/commandCenter.test.mjs`
 - `src/lib/db.js`: `getPool()`, `sql` (ใช้ฝั่ง server เท่านั้น)
